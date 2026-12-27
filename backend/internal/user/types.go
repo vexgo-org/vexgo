@@ -14,11 +14,11 @@ import (
 // user type that carries an email besides the authenticated user's own
 // response, and every endpoint returning it is admin-only.
 type AdminUserResponse struct {
-	ID        uint      `json:"id" example:"42"`
-	Username  string    `json:"username" example:"alice"`
-	Email     string    `json:"email" example:"alice@example.com"`
-	Role      string    `json:"role" example:"author"`
-	CreatedAt time.Time `json:"createdAt"`
+	ID        uint           `json:"id" example:"42"`
+	Username  string         `json:"username" example:"alice"`
+	Email     string         `json:"email" example:"alice@example.com"`
+	Role      model.UserRole `json:"role" example:"author"`
+	CreatedAt time.Time      `json:"createdAt"`
 }
 
 // CreatorApplicationResponse is one application in the admin review queue.

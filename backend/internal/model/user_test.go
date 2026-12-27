@@ -4,7 +4,7 @@ import "testing"
 
 func TestIsSuperAdmin(t *testing.T) {
 	cases := []struct {
-		role string
+		role UserRole
 		want bool
 	}{
 		{RoleSuperAdmin, true},
@@ -24,7 +24,7 @@ func TestIsSuperAdmin(t *testing.T) {
 
 func TestIsAdmin(t *testing.T) {
 	cases := []struct {
-		role string
+		role UserRole
 		want bool
 	}{
 		{RoleSuperAdmin, true},
@@ -44,7 +44,7 @@ func TestIsAdmin(t *testing.T) {
 
 func TestIsAuthor(t *testing.T) {
 	cases := []struct {
-		role string
+		role UserRole
 		want bool
 	}{
 		{RoleSuperAdmin, true},
@@ -64,7 +64,7 @@ func TestIsAuthor(t *testing.T) {
 
 func TestIsContributor(t *testing.T) {
 	cases := []struct {
-		role string
+		role UserRole
 		want bool
 	}{
 		{RoleSuperAdmin, true},
@@ -83,7 +83,7 @@ func TestIsContributor(t *testing.T) {
 }
 
 func TestValidRole(t *testing.T) {
-	for _, role := range []string{
+	for _, role := range []UserRole{
 		RoleSuperAdmin,
 		RoleAdmin,
 		RoleAuthor,
@@ -94,7 +94,7 @@ func TestValidRole(t *testing.T) {
 			t.Errorf("ValidRole(%q) = false, want true", role)
 		}
 	}
-	for _, role := range []string{"", "unknown", "ADMIN", "super_admin "} {
+	for _, role := range []UserRole{"", "unknown", "ADMIN", "super_admin "} {
 		if ValidRole(role) {
 			t.Errorf("ValidRole(%q) = true, want false", role)
 		}

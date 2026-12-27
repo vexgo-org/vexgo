@@ -35,7 +35,7 @@ func (f *fakeRepo) FindBySlug(_ context.Context, _ string) (*model.Post, error) 
 	return f.post, nil
 }
 
-func (f *fakeRepo) List(_ context.Context, _ string, _ uint, _ ListFilter) ([]model.Post, int64, error) {
+func (f *fakeRepo) List(_ context.Context, _ model.UserRole, _ uint, _ ListFilter) ([]model.Post, int64, error) {
 	f.listCalls++
 	if f.err != nil {
 		return nil, 0, f.err

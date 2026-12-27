@@ -4,11 +4,12 @@ import (
 	"io"
 
 	"github.com/google/uuid"
+	"github.com/vexgo-org/vexgo/backend/internal/model"
 )
 
 type Actor struct {
 	ID   uint
-	Role string
+	Role model.UserRole
 }
 
 type UploadResponse struct {

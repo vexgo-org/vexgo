@@ -13,7 +13,7 @@ import (
 )
 
 // Categories returns all categories with their per-category post counts.
-func (s *Service) Categories(ctx context.Context, userRole string) ([]model.Category, error) {
+func (s *Service) Categories(ctx context.Context, userRole model.UserRole) ([]model.Category, error) {
 	if userRole == "" && !s.allowGuestView(ctx) {
 		return []model.Category{}, nil
 	}
@@ -28,7 +28,7 @@ func (s *Service) Categories(ctx context.Context, userRole string) ([]model.Cate
 // CreateCategory creates a category. The name is trimmed; a blank name after
 // trimming is rejected so whitespace-only input cannot bypass the unique
 // index or create invisible near-duplicates.
-func (s *Service) CreateCategory(ctx context.Context, role, name, description string) (*model.Category, error) {
+func (s *Service) CreateCategory(ctx context.Context, role model.UserRole, name, description string) (*model.Category, error) {
 	if !model.IsContributor(role) {
 		return nil, ErrForbidden
 	}
@@ -48,7 +48,7 @@ func (s *Service) CreateCategory(ctx context.Context, role, name, description st
 // DeleteCategory deletes an empty category (contributor and above). A
 // category is empty when no post's category string equals its name; a
 // category still in use is rejected with an InUseError carrying the count.
-func (s *Service) DeleteCategory(ctx context.Context, role string, id uint) error {
+func (s *Service) DeleteCategory(ctx context.Context, role model.UserRole, id uint) error {
 	if !model.IsContributor(role) {
 		return ErrForbidden
 	}

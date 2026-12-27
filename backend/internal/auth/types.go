@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/vexgo-org/vexgo/backend/internal/model"
 )
 
 // LoginRequestWire is the body of POST /api/auth/login.
@@ -22,13 +23,13 @@ type LoginRequestWire struct {
 // LoginUser is the slim user shape returned by /api/auth/login
 // (id, username, email, role, avatar, bio, birthday only).
 type LoginUser struct {
-	ID       uint   `json:"id" example:"42"`
-	Username string `json:"username" example:"alice"`
-	Email    string `json:"email" example:"alice@example.com"`
-	Role     string `json:"role" example:"author"`
-	Avatar   string `json:"avatar" example:""`
-	Bio      string `json:"bio" example:""`
-	Birthday string `json:"birthday" example:""`
+	ID       uint           `json:"id" example:"42"`
+	Username string         `json:"username" example:"alice"`
+	Email    string         `json:"email" example:"alice@example.com"`
+	Role     model.UserRole `json:"role" example:"author"`
+	Avatar   string         `json:"avatar" example:""`
+	Bio      string         `json:"bio" example:""`
+	Birthday string         `json:"birthday" example:""`
 }
 
 // LoginResponse is the body of POST /api/auth/login.
@@ -70,15 +71,15 @@ type RegisterRequestWire struct {
 // whatever RegisterResult.User holds (typically the public
 // profile, not the JWT claim).
 type RegisterUser struct {
-	ID            uint      `json:"id" example:"42"`
-	Username      string    `json:"username" example:"newuser"`
-	Email         string    `json:"email" example:"newuser@example.com"`
-	Role          string    `json:"role" example:"guest"`
-	Avatar        string    `json:"avatar"`
-	EmailVerified bool      `json:"email_verified" example:"false"`
-	CreatedAt     time.Time `json:"createdAt"`
-	Birthday      string    `json:"birthday"`
-	Bio           string    `json:"bio"`
+	ID            uint           `json:"id" example:"42"`
+	Username      string         `json:"username" example:"newuser"`
+	Email         string         `json:"email" example:"newuser@example.com"`
+	Role          model.UserRole `json:"role" example:"guest"`
+	Avatar        string         `json:"avatar"`
+	EmailVerified bool           `json:"email_verified" example:"false"`
+	CreatedAt     time.Time      `json:"createdAt"`
+	Birthday      string         `json:"birthday"`
+	Bio           string         `json:"bio"`
 }
 
 // RegisterResponse is the body of POST /api/auth/register
@@ -94,20 +95,20 @@ type RegisterResponse struct {
 // user endpoints. It keeps internal token fields and database-only
 // relations out of the API while exposing the avatar's public URL.
 type UserResponse struct {
-	ID                uint      `json:"id" example:"42"`
-	Username          string    `json:"username" example:"alice"`
-	Email             string    `json:"email" example:"alice@example.com"`
-	Role              string    `json:"role" example:"author"`
-	EmailVerified     bool      `json:"email_verified" example:"true"`
-	LastLoginAt       time.Time `json:"last_login_at"`
-	Birthday          string    `json:"birthday,omitempty" example:"2000-01-01"`
-	Bio               string    `json:"bio,omitempty" example:"Hello, I'm alice."`
-	CreatedAt         time.Time `json:"createdAt"`
-	ProfileVisibility string    `json:"profile_visibility,omitempty" enums:"public,private" example:"public"`
-	HideEmail         bool      `json:"hide_email,omitempty" example:"false"`
-	HideBirthday      bool      `json:"hide_birthday,omitempty" example:"false"`
-	HideBio           bool      `json:"hide_bio,omitempty" example:"false"`
-	Avatar            string    `json:"avatar,omitempty" example:"/api/assets/01a15240-3847-71a4-b8bb-f8448ef3a952/original"`
+	ID                uint           `json:"id" example:"42"`
+	Username          string         `json:"username" example:"alice"`
+	Email             string         `json:"email" example:"alice@example.com"`
+	Role              model.UserRole `json:"role" example:"author"`
+	EmailVerified     bool           `json:"email_verified" example:"true"`
+	LastLoginAt       time.Time      `json:"last_login_at"`
+	Birthday          string         `json:"birthday,omitempty" example:"2000-01-01"`
+	Bio               string         `json:"bio,omitempty" example:"Hello, I'm alice."`
+	CreatedAt         time.Time      `json:"createdAt"`
+	ProfileVisibility string         `json:"profile_visibility,omitempty" enums:"public,private" example:"public"`
+	HideEmail         bool           `json:"hide_email,omitempty" example:"false"`
+	HideBirthday      bool           `json:"hide_birthday,omitempty" example:"false"`
+	HideBio           bool           `json:"hide_bio,omitempty" example:"false"`
+	Avatar            string         `json:"avatar,omitempty" example:"/api/assets/01a15240-3847-71a4-b8bb-f8448ef3a952/original"`
 }
 
 // CurrentUserResponse is the body of GET /api/auth/me.

@@ -121,14 +121,14 @@ func testIdentity() gin.HandlerFunc {
 		c.Set(middleware.CtxUserKey, map[string]any{
 			"id":       uint(parsed),
 			"username": "tester",
-			"role":     c.GetHeader("X-Test-Role"),
+			"role":     model.UserRole(c.GetHeader("X-Test-Role")),
 		})
 		c.Next()
 	}
 }
 
 // mintToken signs a token the way the login endpoint does.
-func mintToken(t *testing.T, userID uint, role string) string {
+func mintToken(t *testing.T, userID uint, role model.UserRole) string {
 	t.Helper()
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"user_id":          float64(userID),
@@ -273,7 +273,7 @@ func (f *handlerFixture) deleteAs(
 func identityOf(user model.User) map[string]string {
 	return map[string]string{
 		"X-Test-User-ID": strconv.FormatUint(uint64(user.ID), 10),
-		"X-Test-Role":    user.Role,
+		"X-Test-Role":    string(user.Role),
 	}
 }
 
@@ -976,15 +976,15 @@ func TestRoutes_DisallowGuestDelete(t *testing.T) {
 // and up, so every one of those roles still reaches the handler. An allowlist
 // that accidentally omits a role would otherwise only show up in production.
 func TestRoutes_AllowNonGuestRoles(t *testing.T) {
-	for _, role := range []string{
+	for _, role := range []model.UserRole{
 		model.RoleContributor,
 		model.RoleAuthor,
 		model.RoleAdmin,
 		model.RoleSuperAdmin,
 	} {
-		t.Run(role, func(t *testing.T) {
+		t.Run(string(role), func(t *testing.T) {
 			f := newHandlerFixture(t)
-			user := seedUser(t, f.db, role, role)
+			user := seedUser(t, f.db, string(role), role)
 
 			body, contentType := multipartBody(t, "file", "photo.png", pngPayload(256))
 			upload := f.uploadOnRoutedRoute(t, user, body, contentType)
@@ -1119,8 +1119,8 @@ func TestHandlerDelete_NotFound(t *testing.T) {
 // TestHandlerDelete_AdminCanDeleteAnotherUsersAsset: an admin does not need to
 // own the asset, and the role has to reach the service from the context.
 func TestHandlerDelete_AdminCanDeleteAnotherUsersAsset(t *testing.T) {
-	for _, role := range []string{model.RoleAdmin, model.RoleSuperAdmin} {
-		t.Run(role, func(t *testing.T) {
+	for _, role := range []model.UserRole{model.RoleAdmin, model.RoleSuperAdmin} {
+		t.Run(string(role), func(t *testing.T) {
 			f := newHandlerFixture(t)
 			owner := seedUser(t, f.db, "owner", model.RoleContributor)
 			admin := seedUser(t, f.db, "admin", role)
@@ -1141,14 +1141,14 @@ func TestHandlerDelete_AdminCanDeleteAnotherUsersAsset(t *testing.T) {
 // TestHandlerDelete_ForbiddenForOtherUsers: nobody but the owner and an admin
 // may delete, and a rejected attempt must change nothing.
 func TestHandlerDelete_ForbiddenForOtherUsers(t *testing.T) {
-	for _, role := range []string{
+	for _, role := range []model.UserRole{
 		model.RoleGuest,
 		model.RoleContributor,
 		model.RoleAuthor,
 		"",
 		"Admin", // role matching is exact, not case insensitive
 	} {
-		t.Run("role="+role, func(t *testing.T) {
+		t.Run("role="+string(role), func(t *testing.T) {
 			f := newHandlerFixture(t)
 			owner := seedUser(t, f.db, "owner", model.RoleAuthor)
 			other := seedUser(t, f.db, "other", role)

@@ -5,11 +5,12 @@
  * Self-hosted blog CMS HTTP API.
  * OpenAPI spec version: 1.0.0
  */
+import type { ModelUserRole } from "./modelUserRole";
 
 export interface UserAdminUserResponse {
   createdAt?: string;
   email?: string;
   id?: number;
-  role?: string;
+  role?: ModelUserRole;
   username?: string;
 }

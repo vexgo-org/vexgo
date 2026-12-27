@@ -5,6 +5,8 @@ import (
 	"context"
 	"log/slog"
 
+	"github.com/vexgo-org/vexgo/backend/internal/model"
+
 	"gorm.io/gorm"
 )
 
@@ -42,7 +44,7 @@ type Stats struct {
 
 // Stats returns the aggregate site statistics. When the caller is anonymous
 // and guest viewing is disabled, all counters are zero.
-func (s *Service) Stats(ctx context.Context, userRole string) Stats {
+func (s *Service) Stats(ctx context.Context, userRole model.UserRole) Stats {
 	// Check if guest viewing is allowed
 	var allowGuestView bool
 	config, err := s.repo.GetGeneralSettings(ctx)

@@ -252,7 +252,7 @@ func (r *cachedRepository) FindBySlug(ctx context.Context, slug string) (*model.
 // keys would be attacker-enumerable and unbounded in size, and empty pages
 // are not cached so keys only ever exist for real content — together these
 // bound the key space to what the posts table actually holds.
-func (r *cachedRepository) List(ctx context.Context, userRole string, userID uint, f ListFilter) ([]model.Post, int64, error) {
+func (r *cachedRepository) List(ctx context.Context, userRole model.UserRole, userID uint, f ListFilter) ([]model.Post, int64, error) {
 	isStaff := userRole != "" && userRole != model.RoleGuest
 	if isStaff || userID != 0 || f.Search != "" {
 		return r.Repository.List(ctx, userRole, userID, f)

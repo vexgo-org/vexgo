@@ -69,7 +69,7 @@ func newTestService(t *testing.T) (*Service, *gorm.DB) {
 	return svc, db
 }
 
-func seedUser(t *testing.T, db *gorm.DB, email, password, role string, verified bool) model.User {
+func seedUser(t *testing.T, db *gorm.DB, email, password string, role model.UserRole, verified bool) model.User {
 	t.Helper()
 	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {

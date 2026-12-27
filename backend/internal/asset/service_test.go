@@ -49,7 +49,7 @@ func newTestService(t *testing.T) (*Service, string, *gorm.DB) {
 	return svc, dataDir, db
 }
 
-func seedUser(t *testing.T, db *gorm.DB, username, role string) model.User {
+func seedUser(t *testing.T, db *gorm.DB, username string, role model.UserRole) model.User {
 	t.Helper()
 	u := model.User{Username: username, Email: username + "@example.com", Role: role}
 	if err := db.Create(&u).Error; err != nil {
@@ -1326,11 +1326,11 @@ func TestDelete_OwnerCanDelete(t *testing.T) {
 }
 
 func TestDelete_AdminRolesCanDeleteOthers(t *testing.T) {
-	for _, role := range []string{model.RoleAdmin, model.RoleSuperAdmin} {
-		t.Run(role, func(t *testing.T) {
+	for _, role := range []model.UserRole{model.RoleAdmin, model.RoleSuperAdmin} {
+		t.Run(string(role), func(t *testing.T) {
 			svc, _, db := newTestService(t)
 			owner := seedUser(t, db, "owner", model.RoleContributor)
-			admin := seedUser(t, db, role, role)
+			admin := seedUser(t, db, string(role), role)
 			asset := seedAsset(t, db, owner.ID, "theirs.png")
 
 			if err := svc.Delete(
@@ -1348,7 +1348,7 @@ func TestDelete_AdminRolesCanDeleteOthers(t *testing.T) {
 }
 
 func TestDelete_ForbiddenForNonOwner(t *testing.T) {
-	for _, role := range []string{
+	for _, role := range []model.UserRole{
 		model.RoleGuest,
 		model.RoleContributor,
 		model.RoleAuthor,
@@ -1357,7 +1357,7 @@ func TestDelete_ForbiddenForNonOwner(t *testing.T) {
 		"administrator",
 		"admin ", // no trimming
 	} {
-		t.Run("role="+role, func(t *testing.T) {
+		t.Run("role="+string(role), func(t *testing.T) {
 			svc, _, db := newTestService(t)
 			owner := seedUser(t, db, "owner", model.RoleAuthor)
 			other := seedUser(t, db, "other", role)

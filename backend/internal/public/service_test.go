@@ -189,7 +189,7 @@ func (f *fakeRepository) FindPageBySlug(context.Context, string, bool) (*model.P
 	return nil, gorm.ErrRecordNotFound
 }
 
-func (f *fakeRepository) FindFirstUserByRole(context.Context, string) (*model.User, error) {
+func (f *fakeRepository) FindFirstUserByRole(context.Context, model.UserRole) (*model.User, error) {
 	return nil, gorm.ErrRecordNotFound
 }
 

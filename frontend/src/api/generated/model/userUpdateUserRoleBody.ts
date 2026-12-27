@@ -5,8 +5,8 @@
  * Self-hosted blog CMS HTTP API.
  * OpenAPI spec version: 1.0.0
  */
-import type { UserUpdateUserRoleBodyRole } from "./userUpdateUserRoleBodyRole";
+import type { ModelUserRole } from "./modelUserRole";
 
 export interface UserUpdateUserRoleBody {
-  role: UserUpdateUserRoleBodyRole;
+  role: ModelUserRole;
 }

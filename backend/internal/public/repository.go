@@ -30,7 +30,7 @@ type Repository interface {
 	FindUserByID(ctx context.Context, id uint) (*model.User, error)
 	ListNavPages(ctx context.Context) ([]model.Page, error)
 	FindPageBySlug(ctx context.Context, slug string, publishedOnly bool) (*model.Page, error)
-	FindFirstUserByRole(ctx context.Context, role string) (*model.User, error)
+	FindFirstUserByRole(ctx context.Context, role model.UserRole) (*model.User, error)
 }
 
 // gormRepository is the GORM-backed implementation of Repository.
@@ -227,7 +227,7 @@ func (r *gormRepository) FindPageBySlug(ctx context.Context, slug string, publis
 	return &page, nil
 }
 
-func (r *gormRepository) FindFirstUserByRole(ctx context.Context, role string) (*model.User, error) {
+func (r *gormRepository) FindFirstUserByRole(ctx context.Context, role model.UserRole) (*model.User, error) {
 	var user model.User
 	if err := r.userBaseQuery(ctx).
 		Where("role = ?", role).

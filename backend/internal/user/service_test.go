@@ -61,7 +61,7 @@ func newTestService(t *testing.T) (*Service, *fakeNotifier, *fakeFiles, *gorm.DB
 	return svc, notifier, files, db
 }
 
-func seedUser(t *testing.T, db *gorm.DB, username, role string) model.User {
+func seedUser(t *testing.T, db *gorm.DB, username string, role model.UserRole) model.User {
 	t.Helper()
 	u := model.User{Username: username, Email: username + "@example.com", Role: role}
 	if err := db.Create(&u).Error; err != nil {

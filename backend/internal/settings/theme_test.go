@@ -34,7 +34,7 @@ func doSettingsGet(t *testing.T, r *gin.Engine, path, token string) *httptest.Re
 
 // mintTokenFor signs a token for an arbitrary seeded user, so the role boundary
 // can be exercised (mintAdminToken is pinned to the seeded super admin).
-func mintTokenFor(t *testing.T, userID uint, role string) string {
+func mintTokenFor(t *testing.T, userID uint, role model.UserRole) string {
 	t.Helper()
 	claims := jwt.MapClaims{
 		"user_id":          float64(userID),

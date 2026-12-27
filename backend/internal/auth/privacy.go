@@ -28,7 +28,7 @@ import (
 // pick targets. The email address is personal data: an anonymous caller never
 // receives it, and a signed-in caller only while the owner left the address
 // public.
-func FilterUserByPrivacy(user *model.User, viewerID uint, viewerRole string) {
+func FilterUserByPrivacy(user *model.User, viewerID uint, viewerRole model.UserRole) {
 	// Fields that never belong in a rendered object, whatever the viewer is.
 	user.VerificationToken = ""
 	user.TokenExpiresAt = nil

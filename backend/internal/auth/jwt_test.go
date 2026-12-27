@@ -20,7 +20,7 @@ func TestIssueJWT(t *testing.T) {
 		t.Fatalf("expected valid token, got err=%v", err)
 	}
 	claims := parsed.Claims.(jwt.MapClaims)
-	if claims["username"] != "alice" || claims["role"] != model.RoleAdmin {
+	if claims["username"] != "alice" || claims["role"] != string(model.RoleAdmin) {
 		t.Errorf("unexpected claims: %v", claims)
 	}
 	if uint(claims["password_version"].(float64)) != 2 {

@@ -122,7 +122,7 @@ func (s *Service) ListByPost(
 	ctx context.Context,
 	postID string,
 	currentUserID uint,
-	currentUserRole string,
+	currentUserRole model.UserRole,
 ) ([]model.Comment, error) {
 	comments, err := s.repo.ListByPostID(ctx, postID)
 	if err != nil {

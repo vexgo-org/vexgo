@@ -73,7 +73,7 @@ func (s *Service) ListUsers(ctx context.Context, search string, page, limit int)
 
 // UpdateRole changes the target user's role under the acting user's
 // permissions, and notifies the target user of the change.
-func (s *Service) UpdateRole(ctx context.Context, actor model.User, targetID uint, newRole string) (*model.User, error) {
+func (s *Service) UpdateRole(ctx context.Context, actor model.User, targetID uint, newRole model.UserRole) (*model.User, error) {
 	user, err := s.repo.FindByID(ctx, targetID)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -201,7 +201,7 @@ func (s *Service) ApplyForCreator(ctx context.Context, user model.User, reason s
 		return 0, err
 	}
 
-	targetRole := ""
+	targetRole := model.UserRole("")
 	switch user.Role {
 	case model.RoleGuest:
 		targetRole = model.RoleContributor
@@ -230,7 +230,7 @@ func (s *Service) ApplyForCreator(ctx context.Context, user model.User, reason s
 
 // ListCreatorApplicationsQuery carries the pagination and status filter.
 type ListCreatorApplicationsQuery struct {
-	ActorRole string
+	ActorRole model.UserRole
 	Status    model.CreatorApplicationStatus
 	Page      int
 	Limit     int
