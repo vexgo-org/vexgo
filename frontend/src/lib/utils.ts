@@ -1,4 +1,4 @@
-import { UserUpdateUserRoleBodyRole } from "@/api/generated/model";
+import { ModelUserRole } from "@/api/generated/model";
 import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
@@ -24,8 +24,6 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function isUserRole(value: string): value is UserUpdateUserRoleBodyRole {
-  return Object.values(UserUpdateUserRoleBodyRole).includes(
-    value as UserUpdateUserRoleBodyRole,
-  );
+export function isUserRole(value: string): value is ModelUserRole {
+  return Object.values(ModelUserRole).includes(value as ModelUserRole);
 }

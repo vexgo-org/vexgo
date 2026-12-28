@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { AuthUserResponseProfileVisibility } from "./authUserResponseProfileVisibility";
+import type { ModelUserRole } from "./modelUserRole";
 
 export interface AuthUserResponse {
   avatar?: string;
@@ -20,6 +21,6 @@ export interface AuthUserResponse {
   id?: number;
   last_login_at?: string;
   profile_visibility?: AuthUserResponseProfileVisibility;
-  role?: string;
+  role?: ModelUserRole;
   username?: string;
 }

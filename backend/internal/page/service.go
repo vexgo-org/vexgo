@@ -68,7 +68,7 @@ type ListQuery struct {
 	Page       int
 	Limit      int
 	ViewerID   uint
-	ViewerRole string
+	ViewerRole model.UserRole
 }
 
 // filterAuthorsForViewer strips everything the viewer may not see from the
@@ -76,7 +76,7 @@ type ListQuery struct {
 // published ones to anonymous callers), so their authors go through the same
 // privacy filter as post and comment authors: without it the endpoint hands
 // out the page author's email, role and account state.
-func filterAuthorsForViewer(pages []model.Page, viewerID uint, viewerRole string) {
+func filterAuthorsForViewer(pages []model.Page, viewerID uint, viewerRole model.UserRole) {
 	for i := range pages {
 		auth.FilterUserByPrivacy(&pages[i].Author, viewerID, viewerRole)
 	}
@@ -129,7 +129,7 @@ func (s *Service) List(ctx context.Context, q ListQuery) ([]model.Page, int64, e
 
 // GetBySlug returns one page by slug. Published pages are public; drafts are
 // only visible to admins (SSR preview and admin console).
-func (s *Service) GetBySlug(ctx context.Context, slug string, viewerID uint, role string) (*model.Page, error) {
+func (s *Service) GetBySlug(ctx context.Context, slug string, viewerID uint, role model.UserRole) (*model.Page, error) {
 	page, err := s.repo.FindBySlug(ctx, slug)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -150,7 +150,7 @@ func (s *Service) GetBySlug(ctx context.Context, slug string, viewerID uint, rol
 
 // Create creates a page; only admins may create pages. It takes the request
 // DTO from types.go so the handler binds and forwards it unchanged.
-func (s *Service) Create(ctx context.Context, role string, userID uint, req CreatePageRequest) (*model.Page, error) {
+func (s *Service) Create(ctx context.Context, role model.UserRole, userID uint, req CreatePageRequest) (*model.Page, error) {
 	if !model.IsAdmin(role) {
 		return nil, ErrForbidden
 	}
@@ -188,7 +188,7 @@ func (s *Service) Create(ctx context.Context, role string, userID uint, req Crea
 
 // Update modifies a page; only admins may update pages. Like Create it takes
 // the request DTO from types.go.
-func (s *Service) Update(ctx context.Context, id, role string, req UpdatePageRequest) (*model.Page, error) {
+func (s *Service) Update(ctx context.Context, id string, role model.UserRole, req UpdatePageRequest) (*model.Page, error) {
 	if !model.IsAdmin(role) {
 		return nil, ErrForbidden
 	}
@@ -253,7 +253,7 @@ func (s *Service) changeSlug(ctx context.Context, page *model.Page, requested st
 }
 
 // Delete removes a page; only admins may delete pages.
-func (s *Service) Delete(ctx context.Context, id, role string) error {
+func (s *Service) Delete(ctx context.Context, id string, role model.UserRole) error {
 	if !model.IsAdmin(role) {
 		return ErrForbidden
 	}

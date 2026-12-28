@@ -167,7 +167,7 @@ func TestGet_UnpublishedPostsArePrivate(t *testing.T) {
 		// Guest and an unrelated logged-in user must see "not found".
 		for _, tc := range []struct {
 			name string
-			role string
+			role model.UserRole
 			uid  uint
 		}{
 			{"guest", "", 0},
@@ -397,7 +397,7 @@ func TestCreate_PublishRequiresAuthorRole(t *testing.T) {
 
 	denied := []struct {
 		name string
-		role string
+		role model.UserRole
 	}{
 		{"anonymous", ""},
 		{"guest", model.RoleGuest},
@@ -425,9 +425,9 @@ func TestCreate_PublishRequiresAuthorRole(t *testing.T) {
 	}
 
 	// Author level and above publish directly.
-	for _, role := range []string{model.RoleAuthor, model.RoleAdmin, model.RoleSuperAdmin} {
-		t.Run(role, func(t *testing.T) {
-			slug := "allowed-" + strings.ReplaceAll(role, "_", "-")
+	for _, role := range []model.UserRole{model.RoleAuthor, model.RoleAdmin, model.RoleSuperAdmin} {
+		t.Run(string(role), func(t *testing.T) {
+			slug := "allowed-" + strings.ReplaceAll(string(role), "_", "-")
 			user := seedUser(t, db, slug, role)
 			post, err := svc.Create(ctx, user.Role, user.ID, CreateRequest{
 				Slug: slug, Title: "t", Content: "c", Category: "1",

@@ -19,7 +19,7 @@ import (
 
 // ListQuery carries the acting user, pagination and filters for List.
 type ListQuery struct {
-	UserRole string
+	UserRole model.UserRole
 	UserID   uint
 	Page     int
 	Limit    int
@@ -59,13 +59,13 @@ func (s *Service) List(ctx context.Context, q ListQuery) ([]model.Post, int64, e
 // admin console MUST go through this: an unfiltered author hands out the
 // email address, the account role and the privacy settings of every author,
 // and the paths that forgot to filter were exactly how that leak happened.
-func filterAuthorForViewer(post *model.Post, viewerID uint, viewerRole string) {
+func filterAuthorForViewer(post *model.Post, viewerID uint, viewerRole model.UserRole) {
 	auth.FilterUserByPrivacy(&post.Author, viewerID, viewerRole)
 }
 
 // filterAuthorsForViewer applies filterAuthorForViewer to a whole page of
 // posts in place.
-func filterAuthorsForViewer(posts []model.Post, viewerID uint, viewerRole string) {
+func filterAuthorsForViewer(posts []model.Post, viewerID uint, viewerRole model.UserRole) {
 	for i := range posts {
 		filterAuthorForViewer(&posts[i], viewerID, viewerRole)
 	}
@@ -76,7 +76,7 @@ func filterAuthorsForViewer(posts []model.Post, viewerID uint, viewerRole string
 // moderation, notification link resolution), which are not reads: unlike
 // GetBySlug it must leave the view count untouched, otherwise every edit or
 // review would inflate it.
-func (s *Service) Get(ctx context.Context, id uint, currentUserRole string, currentUserID uint) (*model.Post, error) {
+func (s *Service) Get(ctx context.Context, id uint, currentUserRole model.UserRole, currentUserID uint) (*model.Post, error) {
 	post, err := s.repo.FindByID(ctx, id)
 	if err != nil {
 		return nil, fmt.Errorf("post load: %w", err)
@@ -88,7 +88,7 @@ func (s *Service) Get(ctx context.Context, id uint, currentUserRole string, curr
 // GetBySlug returns a single post by slug with privacy filtering, view-count
 // increment and like/comment counts. Used by the public read route: every
 // call counts as one view.
-func (s *Service) GetBySlug(ctx context.Context, slug, currentUserRole string, currentUserID uint) (*model.Post, error) {
+func (s *Service) GetBySlug(ctx context.Context, slug string, currentUserRole model.UserRole, currentUserID uint) (*model.Post, error) {
 	post, err := s.repo.FindBySlug(ctx, slug)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -105,7 +105,7 @@ func (s *Service) GetBySlug(ctx context.Context, slug, currentUserRole string, c
 // guests) sees published posts only. It mirrors applyUserPostsVisibility in
 // repository.go so the single-post read path cannot expose an unpublished post
 // through a guessable slug or id.
-func canViewPost(post *model.Post, role string, userID uint) bool {
+func canViewPost(post *model.Post, role model.UserRole, userID uint) bool {
 	if model.IsAdmin(role) {
 		return true
 	}
@@ -122,7 +122,7 @@ func canViewPost(post *model.Post, role string, userID uint) bool {
 func (s *Service) enrichPost(
 	ctx context.Context,
 	post *model.Post,
-	currentUserRole string,
+	currentUserRole model.UserRole,
 	currentUserID uint,
 	countView bool,
 ) (*model.Post, error) {
@@ -193,7 +193,7 @@ func (s *Service) enrichPost(
 // unknown string, or `rejected`, which only the moderation endpoints may
 // assign), and ErrForbidden when a role below author-level attempts to
 // publish.
-func validateAuthorStatus(role string, status model.PostStatus) error {
+func validateAuthorStatus(role model.UserRole, status model.PostStatus) error {
 	if !model.ValidPostStatus(status) || status == model.PostStatusRejected {
 		return ErrInvalidStatus
 	}
@@ -204,7 +204,7 @@ func validateAuthorStatus(role string, status model.PostStatus) error {
 }
 
 // Create creates a post, deriving the initial status from the user's role.
-func (s *Service) Create(ctx context.Context, userRole string, userID uint, req CreateRequest) (*model.Post, error) {
+func (s *Service) Create(ctx context.Context, userRole model.UserRole, userID uint, req CreateRequest) (*model.Post, error) {
 	// Check if user has permission to create posts
 	if userRole == "" || userRole == model.RoleGuest {
 		return nil, ErrForbidden
@@ -485,7 +485,7 @@ func (s *Service) MyPosts(ctx context.Context, q MyPostsQuery) ([]model.Post, in
 
 // DraftsQuery carries the acting user and pagination for Drafts.
 type DraftsQuery struct {
-	UserRole string
+	UserRole model.UserRole
 	UserID   uint
 	Page     int
 	Limit    int
@@ -505,7 +505,7 @@ func (s *Service) Drafts(ctx context.Context, q DraftsQuery) ([]model.Post, int6
 // UserPostsQuery carries the target user, acting user and pagination.
 type UserPostsQuery struct {
 	UserID          uint
-	CurrentUserRole string
+	CurrentUserRole model.UserRole
 	CurrentUserID   uint
 	Page            int
 	Limit           int
@@ -548,7 +548,7 @@ func (s *Service) UserPosts(ctx context.Context, q UserPostsQuery) ([]model.Post
 }
 
 // Popular returns the top posts by likes*5 + views, limited to published posts.
-func (s *Service) Popular(ctx context.Context, viewerID uint, userRole string, limit int) ([]model.Post, error) {
+func (s *Service) Popular(ctx context.Context, viewerID uint, userRole model.UserRole, limit int) ([]model.Post, error) {
 	if userRole == "" && !s.allowGuestView(ctx) {
 		return nil, ErrGuestViewDenied
 	}
@@ -589,7 +589,7 @@ func (s *Service) Popular(ctx context.Context, viewerID uint, userRole string, l
 }
 
 // Latest returns the most recent published posts.
-func (s *Service) Latest(ctx context.Context, viewerID uint, userRole string, limit int) ([]model.Post, error) {
+func (s *Service) Latest(ctx context.Context, viewerID uint, userRole model.UserRole, limit int) ([]model.Post, error) {
 	if userRole == "" && !s.allowGuestView(ctx) {
 		return []model.Post{}, nil
 	}

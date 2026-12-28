@@ -14,7 +14,7 @@ func TestFilterUserByPrivacy_EmailVisibilityForOtherViewers(t *testing.T) {
 	for _, tc := range []struct {
 		name             string
 		viewerID         uint
-		viewerRole       string
+		viewerRole       model.UserRole
 		privateProfile   bool
 		hideEmail        bool
 		wantEmail        string
@@ -95,7 +95,7 @@ func TestFilterUserByPrivacy_ScrubsTokens(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
 		viewer uint
-		role   string
+		role   model.UserRole
 	}{
 		{"self", 7, model.RoleGuest},
 		{"admin", 99, model.RoleAdmin},

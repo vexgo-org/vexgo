@@ -706,7 +706,7 @@ func TestPageNav_AppearsInIndex(t *testing.T) {
 var previewTestSecret = []byte("public-preview-test-secret")
 
 // previewToken signs a user token with the claims middleware.TokenUser checks.
-func previewToken(t *testing.T, userID uint, role string, passwordVersion int, issuedAt time.Time) string {
+func previewToken(t *testing.T, userID uint, role model.UserRole, passwordVersion int, issuedAt time.Time) string {
 	t.Helper()
 	claims := jwt.MapClaims{
 		"user_id":          float64(userID),

@@ -239,8 +239,8 @@
                         "type": "integer"
                     },
                     "role": {
-                        "example": "author",
-                        "type": "string"
+                        "$ref": "#/components/schemas/model.UserRole",
+                        "example": "author"
                     },
                     "username": {
                         "example": "alice",
@@ -334,8 +334,8 @@
                         "type": "integer"
                     },
                     "role": {
-                        "example": "guest",
-                        "type": "string"
+                        "$ref": "#/components/schemas/model.UserRole",
+                        "example": "guest"
                     },
                     "username": {
                         "example": "newuser",
@@ -544,8 +544,8 @@
                         "type": "string"
                     },
                     "role": {
-                        "example": "author",
-                        "type": "string"
+                        "$ref": "#/components/schemas/model.UserRole",
+                        "example": "author"
                     },
                     "username": {
                         "example": "alice",
@@ -1035,6 +1035,23 @@
                     "PostStatusPublished",
                     "PostStatusDraft",
                     "PostStatusRejected"
+                ]
+            },
+            "model.UserRole": {
+                "enum": [
+                    "super_admin",
+                    "admin",
+                    "author",
+                    "contributor",
+                    "guest"
+                ],
+                "type": "string",
+                "x-enum-varnames": [
+                    "RoleSuperAdmin",
+                    "RoleAdmin",
+                    "RoleAuthor",
+                    "RoleContributor",
+                    "RoleGuest"
                 ]
             },
             "notification.NotificationListResponse": {
@@ -2099,8 +2116,8 @@
                         "type": "integer"
                     },
                     "role": {
-                        "example": "author",
-                        "type": "string"
+                        "$ref": "#/components/schemas/model.UserRole",
+                        "example": "author"
                     },
                     "username": {
                         "example": "alice",
@@ -2202,15 +2219,8 @@
             "user.UpdateUserRoleBody": {
                 "properties": {
                     "role": {
-                        "enum": [
-                            "super_admin",
-                            "admin",
-                            "author",
-                            "contributor",
-                            "guest"
-                        ],
-                        "example": "author",
-                        "type": "string"
+                        "$ref": "#/components/schemas/model.UserRole",
+                        "example": "author"
                     }
                 },
                 "required": [

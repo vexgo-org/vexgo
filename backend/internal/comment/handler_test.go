@@ -24,7 +24,7 @@ var handlerJWTSecret = []byte("comment-handler-test-secret")
 
 // seedHandlerUser seeds a user whose password version matches the tokens
 // minted by mintHandlerToken.
-func seedHandlerUser(t *testing.T, db *gorm.DB, username, role string) model.User {
+func seedHandlerUser(t *testing.T, db *gorm.DB, username string, role model.UserRole) model.User {
 	t.Helper()
 	u := model.User{
 		Username:        username,
@@ -69,7 +69,7 @@ func newTestRouter(t *testing.T) (*gin.Engine, *gorm.DB) {
 }
 
 // mintHandlerToken signs a JWT with the claims JWTAuth expects.
-func mintHandlerToken(t *testing.T, userID uint, role string) string {
+func mintHandlerToken(t *testing.T, userID uint, role model.UserRole) string {
 	t.Helper()
 	claims := jwt.MapClaims{
 		"user_id":          float64(userID),

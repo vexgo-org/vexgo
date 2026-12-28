@@ -98,7 +98,7 @@ func (h *Handler) UpdateUserRole(c *gin.Context) {
 		return
 	}
 
-	user, err := h.svc.UpdateRole(c.Request.Context(), actor, uint(id), req.Role)
+	user, err := h.svc.UpdateRole(c.Request.Context(), actor, uint(id), model.UserRole(req.Role))
 	if err != nil {
 		switch {
 		case errors.Is(err, ErrUserNotFound):
@@ -129,7 +129,7 @@ func (h *Handler) UpdateUserRole(c *gin.Context) {
 
 // UpdateUserRoleBody is the body of PUT /api/users/{id}/role.
 type UpdateUserRoleBody struct {
-	Role string `json:"role" binding:"required" enums:"super_admin,admin,author,contributor,guest" example:"author"`
+	Role model.UserRole `json:"role" binding:"required" enums:"super_admin,admin,author,contributor,guest" example:"author"`
 }
 
 // DeleteUser godoc

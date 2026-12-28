@@ -138,8 +138,7 @@ export function UserManagementPage() {
           String(user.id) === userId
             ? {
                 ...user,
-                role: newRole as
-                  "super_admin" | "admin" | "author" | "contributor" | "guest",
+                role: newRole,
               }
             : user,
         ),

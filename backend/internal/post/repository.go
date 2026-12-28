@@ -36,13 +36,13 @@ type Repository interface {
 	IncrementViewCount(ctx context.Context, postID uint) error
 
 	// List queries posts with role-based visibility, filters and pagination.
-	List(ctx context.Context, userRole string, userID uint, f ListFilter) ([]model.Post, int64, error)
+	List(ctx context.Context, userRole model.UserRole, userID uint, f ListFilter) ([]model.Post, int64, error)
 	// MyPosts queries the current user's own posts (excluding rejected).
 	MyPosts(ctx context.Context, userID uint, f ListFilter) ([]model.Post, int64, error)
 	// Drafts queries draft posts; admins see all, other users only their own.
-	Drafts(ctx context.Context, userRole string, userID uint, f ListFilter) ([]model.Post, int64, error)
+	Drafts(ctx context.Context, userRole model.UserRole, userID uint, f ListFilter) ([]model.Post, int64, error)
 	// UserPosts queries a user's posts with role-based visibility.
-	UserPosts(ctx context.Context, authorID uint, userRole string, currentUserID uint, f ListFilter) ([]model.Post, int64, error)
+	UserPosts(ctx context.Context, authorID uint, userRole model.UserRole, currentUserID uint, f ListFilter) ([]model.Post, int64, error)
 	// UserExists reports whether an account with this id exists, so a list
 	// request for an unknown author can be answered "not found" instead of
 	// with an empty page.
@@ -224,7 +224,7 @@ func (r *gormRepository) listPage(query *gorm.DB, page, limit int) ([]model.Post
 // non-rejected posts, and everyone else (guests and other users) sees
 // published posts only. Keeping the non-owner case at published-only is what
 // stops a logged-in author from reading another user's drafts.
-func applyUserPostsVisibility(query *gorm.DB, userRole string, authorID, currentUserID uint) *gorm.DB {
+func applyUserPostsVisibility(query *gorm.DB, userRole model.UserRole, authorID, currentUserID uint) *gorm.DB {
 	if model.IsAdmin(userRole) {
 		return query.Where("status != ?", model.PostStatusRejected)
 	}
@@ -234,7 +234,7 @@ func applyUserPostsVisibility(query *gorm.DB, userRole string, authorID, current
 	return query.Where("status = ?", model.PostStatusPublished)
 }
 
-func (r *gormRepository) List(ctx context.Context, userRole string, userID uint, f ListFilter) ([]model.Post, int64, error) {
+func (r *gormRepository) List(ctx context.Context, userRole model.UserRole, userID uint, f ListFilter) ([]model.Post, int64, error) {
 	query := r.baseQuery(ctx).Where("status = ?", model.PostStatusPublished)
 
 	// Category filter (by id or name)
@@ -264,7 +264,7 @@ func (r *gormRepository) MyPosts(ctx context.Context, userID uint, f ListFilter)
 	return r.listPage(query, f.Page, f.Limit)
 }
 
-func (r *gormRepository) Drafts(ctx context.Context, userRole string, userID uint, f ListFilter) ([]model.Post, int64, error) {
+func (r *gormRepository) Drafts(ctx context.Context, userRole model.UserRole, userID uint, f ListFilter) ([]model.Post, int64, error) {
 	query := r.baseQuery(ctx)
 
 	if userRole != "" && model.IsAdmin(userRole) {
@@ -278,7 +278,7 @@ func (r *gormRepository) Drafts(ctx context.Context, userRole string, userID uin
 	return r.listPage(query, f.Page, f.Limit)
 }
 
-func (r *gormRepository) UserPosts(ctx context.Context, authorID uint, userRole string, currentUserID uint, f ListFilter) ([]model.Post, int64, error) {
+func (r *gormRepository) UserPosts(ctx context.Context, authorID uint, userRole model.UserRole, currentUserID uint, f ListFilter) ([]model.Post, int64, error) {
 	query := applyUserPostsVisibility(r.baseQuery(ctx).Where("author_id = ?", authorID), userRole, authorID, currentUserID)
 	return r.listPage(query, f.Page, f.Limit)
 }

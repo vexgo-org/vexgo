@@ -13,7 +13,7 @@ import (
 )
 
 // Tags returns all tags with their per-tag post counts.
-func (s *Service) Tags(ctx context.Context, userRole string) ([]model.Tag, error) {
+func (s *Service) Tags(ctx context.Context, userRole model.UserRole) ([]model.Tag, error) {
 	if userRole == "" && !s.allowGuestView(ctx) {
 		return []model.Tag{}, nil
 	}
@@ -28,7 +28,7 @@ func (s *Service) Tags(ctx context.Context, userRole string) ([]model.Tag, error
 // CreateTag creates a tag. The name is trimmed, matching resolveTags, so
 // leading/trailing whitespace cannot create near-duplicates of an existing
 // tag; a blank name after trimming is rejected.
-func (s *Service) CreateTag(ctx context.Context, role, name string) (*model.Tag, error) {
+func (s *Service) CreateTag(ctx context.Context, role model.UserRole, name string) (*model.Tag, error) {
 	if !model.IsContributor(role) {
 		return nil, ErrForbidden
 	}
@@ -60,7 +60,7 @@ func (s *Service) resolveTags(ctx context.Context, names []string) ([]model.Tag,
 // DeleteTag deletes an empty tag (contributor and above). A tag is empty
 // when no post references it via the post_tags join table; a tag still in
 // use is rejected with an InUseError carrying the count.
-func (s *Service) DeleteTag(ctx context.Context, role string, id uint) error {
+func (s *Service) DeleteTag(ctx context.Context, role model.UserRole, id uint) error {
 	if !model.IsContributor(role) {
 		return ErrForbidden
 	}

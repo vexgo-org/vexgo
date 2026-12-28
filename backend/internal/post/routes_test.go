@@ -61,7 +61,7 @@ func newTestRouter(t *testing.T) (*gin.Engine, *gorm.DB) {
 // claims mirror what JWTAuth expects: user_id, username, role, a
 // password_version matching the seeded user, and an iat that is newer than the
 // user's (zero) LastLoginAt so the token is accepted.
-func mintToken(t *testing.T, userID uint, role string) string {
+func mintToken(t *testing.T, userID uint, role model.UserRole) string {
 	t.Helper()
 	claims := jwt.MapClaims{
 		"user_id":          float64(userID),
@@ -78,9 +78,9 @@ func mintToken(t *testing.T, userID uint, role string) string {
 	return s
 }
 
-func seedRoleUser(t *testing.T, db *gorm.DB, role string) model.User {
+func seedRoleUser(t *testing.T, db *gorm.DB, role model.UserRole) model.User {
 	t.Helper()
-	u := model.User{Username: "u_" + role, Email: "u_" + role + "@example.com", Role: role, PasswordVersion: 1}
+	u := model.User{Username: "u_" + string(role), Email: "u_" + string(role) + "@example.com", Role: role, PasswordVersion: 1}
 	if err := db.Create(&u).Error; err != nil {
 		t.Fatalf("seed user: %v", err)
 	}
@@ -121,7 +121,7 @@ func doPostTag(t *testing.T, r *gin.Engine, token string) *httptest.ResponseReco
 func TestCreateCategory_RoleGating(t *testing.T) {
 	cases := []struct {
 		name     string
-		role     string // "" means no token at all
+		role     model.UserRole // "" means no token at all
 		wantCode int
 	}{
 		{"anonymous", "", http.StatusUnauthorized}, // 401 (already enforced by JWTAuth)
@@ -154,7 +154,7 @@ func TestCreateCategory_RoleGating(t *testing.T) {
 func TestCreateTag_RoleGating(t *testing.T) {
 	cases := []struct {
 		name     string
-		role     string
+		role     model.UserRole
 		wantCode int
 	}{
 		{"anonymous", "", http.StatusUnauthorized},
@@ -356,7 +356,7 @@ func TestCreateTag_LengthLimit(t *testing.T) {
 // super_admin; guest and an empty role must be rejected. This currently passes
 // because the service already calls model.IsContributor, but pins the contract.
 func TestCreateCategory_ServiceRoleCheck(t *testing.T) {
-	for _, role := range []string{
+	for _, role := range []model.UserRole{
 		model.RoleGuest,
 		"",
 		model.RoleContributor,
@@ -364,10 +364,10 @@ func TestCreateCategory_ServiceRoleCheck(t *testing.T) {
 		model.RoleAdmin,
 		model.RoleSuperAdmin,
 	} {
-		t.Run(role, func(t *testing.T) {
+		t.Run(string(role), func(t *testing.T) {
 			svc, _, _, _ := newTestService(t)
 			ctx := context.Background()
-			_, err := svc.CreateCategory(ctx, role, "cat_"+role, "desc")
+			_, err := svc.CreateCategory(ctx, role, "cat_"+string(role), "desc")
 			if model.IsContributor(role) {
 				if err != nil {
 					t.Errorf("role %q should be allowed, got error: %v", role, err)
@@ -384,7 +384,7 @@ func TestCreateCategory_ServiceRoleCheck(t *testing.T) {
 // TestCreateTag_ServiceRoleCheck mirrors TestCreateCategory_ServiceRoleCheck for
 // tags (AC2, service layer).
 func TestCreateTag_ServiceRoleCheck(t *testing.T) {
-	for _, role := range []string{
+	for _, role := range []model.UserRole{
 		model.RoleGuest,
 		"",
 		model.RoleContributor,
@@ -392,10 +392,10 @@ func TestCreateTag_ServiceRoleCheck(t *testing.T) {
 		model.RoleAdmin,
 		model.RoleSuperAdmin,
 	} {
-		t.Run(role, func(t *testing.T) {
+		t.Run(string(role), func(t *testing.T) {
 			svc, _, _, _ := newTestService(t)
 			ctx := context.Background()
-			_, err := svc.CreateTag(ctx, role, "tag_"+role)
+			_, err := svc.CreateTag(ctx, role, "tag_"+string(role))
 			if model.IsContributor(role) {
 				if err != nil {
 					t.Errorf("role %q should be allowed, got error: %v", role, err)
@@ -558,7 +558,7 @@ func seedInUseTag(t *testing.T, db *gorm.DB) model.Tag {
 func TestDeleteCategory_RoleGating(t *testing.T) {
 	cases := []struct {
 		name     string
-		role     string // "" means no token at all
+		role     model.UserRole // "" means no token at all
 		wantCode int
 	}{
 		{"anonymous", "", http.StatusUnauthorized},
@@ -595,7 +595,7 @@ func TestDeleteCategory_RoleGating(t *testing.T) {
 func TestDeleteTag_RoleGating(t *testing.T) {
 	cases := []struct {
 		name     string
-		role     string
+		role     model.UserRole
 		wantCode int
 	}{
 		{"anonymous", "", http.StatusUnauthorized},
@@ -960,7 +960,7 @@ func TestPostIDRoutes_InvalidIDRejected(t *testing.T) {
 		method string
 		prefix string
 		body   string
-		role   string // empty when the route needs no bearer token
+		role   model.UserRole // empty when the route needs no bearer token
 	}{
 		{method: http.MethodGet, prefix: "/api/posts/by-id/"},
 		{method: http.MethodGet, prefix: "/api/posts/user/"},

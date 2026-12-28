@@ -14,7 +14,7 @@ import (
 // user against the database on this request; when only a user ID is present
 // (middleware chains without JWTAuth, e.g. tests), the user is loaded from
 // the database as a fallback.
-func (a *Auth) Permission(requiredRoles ...string) gin.HandlerFunc {
+func (a *Auth) Permission(requiredRoles ...model.UserRole) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		// Get user ID from context
 		userIDInterface, exists := c.Get(CtxUserIDKey)
@@ -72,7 +72,7 @@ func (a *Auth) Permission(requiredRoles ...string) gin.HandlerFunc {
 }
 
 // contextRole returns the role stored in the gin context by JWTAuth.
-func contextRole(c *gin.Context) (string, bool) {
+func contextRole(c *gin.Context) (model.UserRole, bool) {
 	userContext, exists := c.Get(CtxUserKey)
 	if !exists {
 		return "", false
@@ -81,7 +81,7 @@ func contextRole(c *gin.Context) (string, bool) {
 	if !ok {
 		return "", false
 	}
-	role, ok := userMap["role"].(string)
+	role, ok := userMap["role"].(model.UserRole)
 	if !ok || role == "" {
 		return "", false
 	}

@@ -71,7 +71,7 @@ func TestDeleteCategory_ForbiddenRole(t *testing.T) {
 	svc, _, _, _ := newTestService(t)
 	ctx := context.Background()
 
-	for _, role := range []string{model.RoleGuest, ""} {
+	for _, role := range []model.UserRole{model.RoleGuest, ""} {
 		if err := svc.DeleteCategory(ctx, role, 1); !errors.Is(err, ErrForbidden) {
 			t.Errorf("role %q: expected ErrForbidden, got %v", role, err)
 		}

@@ -52,7 +52,7 @@ func CurrentUser(c *gin.Context) (model.User, bool) {
 	if !ok {
 		return model.User{}, false
 	}
-	role, ok := userMap["role"].(string)
+	role, ok := userMap["role"].(model.UserRole)
 	if !ok {
 		return model.User{}, false
 	}
@@ -151,7 +151,7 @@ func (a *Auth) JWTAuth() gin.HandlerFunc {
 		}
 
 		// Verify password version and get latest role
-		var dbRole string
+		var dbRole model.UserRole
 		if a.db != nil {
 			var user model.User
 			if err := a.db.First(&user, userID).Error; err != nil {
@@ -189,9 +189,9 @@ func (a *Auth) JWTAuth() gin.HandlerFunc {
 		if dbRole != "" {
 			userInfo["role"] = dbRole
 		} else if role, ok := claims["role"].(string); ok {
-			userInfo["role"] = role
+			userInfo["role"] = model.UserRole(role)
 		} else {
-			userInfo["role"] = ""
+			userInfo["role"] = model.UserRole("")
 		}
 
 		c.Set(CtxUserKey, userInfo)
@@ -243,7 +243,7 @@ func (a *Auth) OptionalJWTAuth() gin.HandlerFunc {
 
 		// Verify password version and get latest role. A user that no longer
 		// exists makes the token invalid (treated as anonymous).
-		var dbRole string
+		var dbRole model.UserRole
 		if a.db != nil && userID != 0 {
 			var user model.User
 			if err := a.db.First(&user, userID).Error; err != nil {
@@ -278,13 +278,13 @@ func (a *Auth) OptionalJWTAuth() gin.HandlerFunc {
 		userInfo := map[string]any{
 			"id":       userID,
 			"username": claimsUsername(claims),
-			"role":     "",
+			"role":     model.UserRole(""),
 		}
 
 		if dbRole != "" {
 			userInfo["role"] = dbRole
 		} else if role, ok := claims["role"].(string); ok {
-			userInfo["role"] = role
+			userInfo["role"] = model.UserRole(role)
 		}
 		c.Set(CtxUserKey, userInfo)
 

@@ -5,6 +5,7 @@
  * Self-hosted blog CMS HTTP API.
  * OpenAPI spec version: 1.0.0
  */
+import type { ModelUserRole } from "./modelUserRole";
 
 export interface AuthLoginUser {
   avatar?: string;
@@ -12,6 +13,6 @@ export interface AuthLoginUser {
   birthday?: string;
   email?: string;
   id?: number;
-  role?: string;
+  role?: ModelUserRole;
   username?: string;
 }
